@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ITSS4360 Midterm Exam Prep</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border-bottom: 1px solid #334155;
+    padding: 18px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header h1 { font-size: 1.1rem; font-weight: 700; color: #f8fafc; letter-spacing: 0.02em; }
+  .header .subtitle { font-size: 0.75rem; color: #64748b; margin-top: 2px; }
+
+  .progress-bar-wrap { background: #1e293b; height: 6px; }
+  .progress-bar { height: 6px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); transition: width 0.4s ease; }
+
+  .stats-row {
+    display: flex; gap: 12px; padding: 14px 24px;
+    background: #0f1117; border-bottom: 1px solid #1e293b;
+  }
+  .stat-chip {
+    background: #1e293b; border: 1px solid #334155; border-radius: 20px;
+    padding: 4px 12px; font-size: 0.75rem; color: #94a3b8;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .stat-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot-correct { background: #22c55e; }
+  .dot-wrong { background: #ef4444; }
+  .dot-remaining { background: #475569; }
+
+  .module-tabs {
+    display: flex; gap: 0; padding: 0 24px;
+    background: #0f1117; border-bottom: 1px solid #1e293b;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .module-tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 10px 16px; font-size: 0.75rem; font-weight: 600;
+    color: #64748b; border-bottom: 2px solid transparent;
+    cursor: pointer; white-space: nowrap; transition: all 0.2s;
+    background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .tab:hover { color: #94a3b8; }
+  .tab.active { color: #3b82f6; border-bottom-color: #3b82f6; }
+  .tab .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #334155; border-radius: 10px; padding: 1px 6px;
+    font-size: 0.65rem; margin-left: 5px; color: #94a3b8;
+  }
+  .tab.active .badge { background: #1d4ed8; color: #bfdbfe; }
+
+  .quiz-area { max-width: 760px; margin: 0 auto; padding: 28px 24px; }
+
+  .question-card {
+    background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+    padding: 28px; margin-bottom: 16px;
+  }
+  .q-meta {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  }
+  .q-module-tag {
+    background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+    padding: 3px 10px; font-size: 0.7rem; color: #64748b; font-weight: 600;
+  }
+  .q-number { font-size: 0.75rem; color: #475569; margin-left: auto; }
+
+  .question-text {
+    font-size: 1rem; line-height: 1.6; color: #f1f5f9; font-weight: 500;
+    margin-bottom: 22px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: #0f172a; border: 1px solid #334155; border-radius: 8px;
+    padding: 13px 16px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: 0.9rem; color: #cbd5e1; text-align: left;
+  }
+  .option:hover:not(.disabled) { border-color: #475569; background: #162032; color: #f1f5f9; }
+  .option .opt-letter {
+    width: 24px; height: 24px; border-radius: 50%; background: #1e293b;
+    border: 1px solid #475569; display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; color: #64748b; flex-shrink: 0; margin-top: 1px;
+  }
+  .option.selected { border-color: #3b82f6; background: #172554; }
+  .option.selected .opt-letter { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+  .option.correct { border-color: #22c55e; background: #052e16; }
+  .option.correct .opt-letter { background: #166534; border-color: #22c55e; color: #fff; }
+  .option.wrong { border-color: #ef4444; background: #2d0a0a; }
+  .option.wrong .opt-letter { background: #991b1b; border-color: #ef4444; color: #fff; }
+  .option.show-correct { border-color: #22c55e; background: #052e16; }
+  .option.show-correct .opt-letter { background: #166534; border-color: #22c55e; color: #fff; }
+  .option.disabled { cursor: default; }
+
+  .feedback-box {
+    border-radius: 8px; padding: 14px 16px; margin-top: 16px;
+    font-size: 0.875rem; line-height: 1.5; display: none;
+  }
+  .feedback-box.correct-fb { background: #052e16; border: 1px solid #166534; color: #86efac; }
+  .feedback-box.wrong-fb { background: #2d0a0a; border: 1px solid #991b1b; color: #fca5a5; }
+
+  .action-row { display: flex; justify-content: flex-end; margin-top: 16px; gap: 10px; }
+  .btn {
+    padding: 10px 22px; border-radius: 8px; font-size: 0.875rem;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:disabled { background: #1e293b; color: #475569; cursor: default; }
+  .btn-ghost { background: transparent; border: 1px solid #334155; color: #94a3b8; }
+  .btn-ghost:hover { border-color: #475569; color: #e2e8f0; }
+
+  .completion-banner {
+    background: linear-gradient(135deg, #052e16, #0f172a);
+    border: 1px solid #166534; border-radius: 12px;
+    padding: 32px; text-align: center; display: none;
+  }
+  .completion-banner h2 { font-size: 1.4rem; color: #86efac; margin-bottom: 8px; }
+  .completion-banner p { color: #6ee7b7; font-size: 0.9rem; }
+  .big-check { font-size: 3rem; margin-bottom: 16px; }
+
+  .empty-state { text-align: center; padding: 60px 24px; color: #475569; }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+  @media (max-width: 600px) {
+    .quiz-area { padding: 16px 14px; }
+    .question-card { padding: 20px 16px; }
+    .header { padding: 14px 16px; }
+    .stats-row { padding: 10px 14px; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="h1">ITSS4360 Midterm Prep</div>
+    <div class="subtitle">Network Security Contextualized</div>
+  </div>
+  <div style="font-size:0.8rem; color:#64748b" id="modeLabel">All Modules</div>
+</div>
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+
+<div class="stats-row">
+  <div class="stat-chip"><span class="dot dot-correct"></span><span id="correctCount">0</span> correct</div>
+  <div class="stat-chip"><span class="dot dot-wrong"></span><span id="wrongCount">0</span> wrong</div>
+  <div class="stat-chip"><span class="dot dot-remaining"></span><span id="remainingCount">0</span> remaining</div>
+  <div class="stat-chip" style="margin-left:auto" id="streakChip">Streak: 0</div>
+</div>
+
+<div class="module-tabs" id="moduleTabs"></div>
+
+<div class="quiz-area">
+  <div id="quizContainer"></div>
+  <div class="completion-banner" id="completionBanner">
+    <div class="big-check">&#10003;</div>
+    <h2>Module Complete!</h2>
+    <p id="completionMsg">You got all questions right. Keep going with the next module.</p>
+    <div style="margin-top:20px; display:flex; gap:10px; justify-content:center;">
+      <button class="btn btn-ghost" xx="retryWrong()">Retry Wrong Answers</button>
+      <button class="btn btn-primary" xx="nextModule()">Next Module</button>
+    </div>
+  </div>
+</div>
+
+<xxxx>
+const ALL_QUESTIONS = [
+  // MODULE 1: OSI Model
+  {m:1, q:"What does OSI stand for?", opts:["Open Systems Interconnection","Open Source Infrastructure","Operational Security Interface","Online Systems Integration"], a:0, exp:"OSI stands for Open Systems Interconnection. It's a conceptual model created by the International Organization for Standardization."},
+  {m:1, q:"How many layers does the OSI model have?", opts:["5","6","7","8"], a:2, exp:"The OSI model has 7 layers, each handling a specific job and communicating with layers above and below."},
+  {m:1, q:"Which OSI layer directly interacts with the end user's software applications?", opts:["Layer 6 (Presentation)","Layer 7 (Application)","Layer 5 (Session)","Layer 4 (Transport)"], a:1, exp:"Layer 7, the Application Layer, is the only layer that directly interacts with data from the user. It handles protocols like HTTP and SMTP."},
+  {m:1, q:"Which layer is responsible for translation, encryption, and compression of data?", opts:["Transport Layer","Session Layer","Presentation Layer","Network Layer"], a:2, exp:"The Presentation Layer (Layer 6) is responsible for translation, encryption, and compression of data to make it presentable for applications."},
+  {m:1, q:"What does the Session Layer manage?", opts:["Packet routing","Opening and closing communication sessions between devices","Data encryption","Physical transmission of bits"], a:1, exp:"The Session Layer (Layer 5) is responsible for opening and closing communication sessions and can synchronize data transfer with checkpoints."},
+  {m:1, q:"What are the units of data called at the Transport Layer?", opts:["Frames","Packets","Segments","Bits"], a:2, exp:"The Transport Layer breaks data into chunks called segments before sending them to Layer 3 (Network Layer)."},
+  {m:1, q:"What does the Network Layer use to find the best path for data to reach its destination?", opts:["Switching","Framing","Routing","Segmenting"], a:2, exp:"The Network Layer finds the best physical path for data to reach its destination through routing. Network layer protocols include IP and ICMP."},
+  {m:1, q:"What are the units of data called at the Network Layer?", opts:["Segments","Frames","Bits","Packets"], a:3, exp:"The Network Layer breaks transport segments into smaller units called packets."},
+  {m:1, q:"The Data Link Layer facilitates data transfer between two devices on:", opts:["Different networks","The same network","Wireless networks only","The Internet"], a:1, exp:"The Data Link Layer facilitates data transfer between two devices on the same network, taking packets from the Network Layer and breaking them into frames."},
+  {m:1, q:"Which layer converts data into a bitstream of 1s and 0s?", opts:["Data Link Layer","Network Layer","Physical Layer","Transport Layer"], a:2, exp:"The Physical Layer converts data into a bitstream of 1s and 0s and includes physical equipment like cables and Wi-Fi antennas."},
+  {m:1, q:"In the OSI email example, after the Physical Layer receives a bitstream, what does the Data Link Layer do next?", opts:["Reassembles packets into segments","Converts bits into frames","Decrypts the data","Ends the session"], a:1, exp:"The Physical Layer converts the bitstream into frames, which are passed to the Data Link Layer, which then reassembles them into packets for the Network Layer."},
+  {m:1, q:"Which two protocols are mentioned as examples of Application Layer protocols?", opts:["TCP and UDP","HTTP and SMTP","IP and ICMP","FTP and SSH"], a:1, exp:"HTTP (web browsing) and SMTP (email) are given as examples of Application Layer protocols in the slides."},
+  {m:1, q:"Transport Layer protocols include:", opts:["HTTP and HTTPS","IP and ICMP","TCP and UDP","FTP and SFTP"], a:2, exp:"The Transport Layer uses TCP (Transmission Control Protocol) and UDP (User Datagram Protocol)."},
+
+  // MODULE 2: Security Fundamentals
+  {m:2, q:"What does the 'C' in the CIA triad stand for?", opts:["Control","Confidentiality","Cybersecurity","Compliance"], a:1, exp:"The CIA triad stands for Confidentiality, Integrity, and Availability. These are the three core principles of information security."},
+  {m:2, q:"Which CIA triad component is described as 'ensuring timely and reliable access to and use of information'?", opts:["Confidentiality","Integrity","Availability","Authenticity"], a:2, exp:"Availability ensures timely and reliable access to information. A loss of availability is the disruption of access to or use of information."},
+  {m:2, q:"What is a 'vulnerability' in information security?", opts:["A carried-out threat","A weakness that could be exploited by a threat source","A type of attack","A security policy"], a:1, exp:"A vulnerability is a weakness in an asset, system security procedures, internal controls, or implementation that could be exploited or triggered by a threat source."},
+  {m:2, q:"What is a zero-day vulnerability?", opts:["A vulnerability that has been patched","A vulnerability that provides zero days of warning before it can be exploited","A vulnerability in legacy hardware only","A misconfiguration vulnerability"], a:1, exp:"A zero-day vulnerability can be exploited by attackers before anyone else knows it exists, providing zero days of warning. These are considered extremely serious."},
+  {m:2, q:"What are the three types of vulnerability impacts?", opts:["Leaky, Corrupted, Unavailable","Exposed, Intercepted, Intruded","Passive, Active, Insider","Software, Hardware, Misconfiguration"], a:0, exp:"The three vulnerability impacts are Leaky (loss of confidentiality), Corrupted (loss of integrity), and Unavailable/slow (loss of availability)."},
+  {m:2, q:"What term describes a threat that has been carried out successfully?", opts:["Vulnerability","Risk","Attack","Countermeasure"], a:2, exp:"An attack is a threat that is carried out (threat action) and, if successful, leads to an undesirable violation of security, or threat consequence."},
+  {m:2, q:"What is the 'attack surface'?", opts:["The physical location of an attack","The specific method an attacker uses","The point or points of a network where an attack is carried out","The attacker's identity"], a:2, exp:"The attack surface consists of the reachable and exploitable vulnerabilities in a system, including open ports, code processing incoming data, and employees vulnerable to social engineering."},
+  {m:2, q:"Which type of attack does NOT affect system resources but attempts to learn information from the system?", opts:["Active attack","Insider attack","Passive attack","Denial of service"], a:2, exp:"A passive attack attempts to learn or make use of information from the system without affecting system resources. Examples include eavesdropping and traffic analysis."},
+  {m:2, q:"Which is NOT one of the four categories of active attacks?", opts:["Replay","Traffic analysis","Masquerade","Denial of service"], a:1, exp:"The four categories of active attacks are Replay, Masquerade, Modification of messages, and Denial of service. Traffic analysis is a passive attack."},
+  {m:2, q:"What is 'accountability' as a security principle?", opts:["Ensuring data is not disclosed","Verifying users are who they say they are","Tracing actions of an entity uniquely to that entity","Granting permission for user actions"], a:2, exp:"Accountability generates the requirement for actions of an entity to be traced uniquely to that entity. It supports nonrepudiation, deterrence, fault isolation, and intrusion detection."},
+  {m:2, q:"What is a countermeasure?", opts:["A type of vulnerability","Any means taken to deal with a security attack","A threat consequence","A security policy"], a:1, exp:"A countermeasure is any means taken to deal with a security attack, including prevention, detection, and recovery."},
+  {m:2, q:"What are the three categories of attack surfaces?", opts:["Hardware, Software, Human","Physical, Digital, Social","Network, Software, Human","Internal, External, Wireless"], a:2, exp:"Attack surface categories are: Network (vulnerabilities over enterprise/WAN/Internet), Software (vulnerabilities in application/OS code), and Human (vulnerabilities from personnel, social engineering, insider threats)."},
+  {m:2, q:"An 'Exposure' threat action leads to which threat consequence?", opts:["Disruption","Deception","Unauthorized Disclosure","Usurpation"], a:2, exp:"Exposure, Interception, Inference, and Intrusion are threat actions that lead to Unauthorized Disclosure. A loss of confidentiality is the unauthorized disclosure of information."},
+  {m:2, q:"A 'Masquerade' threat action belongs to which threat consequence category?", opts:["Unauthorized Disclosure","Disruption","Usurpation","Deception"], a:3, exp:"Masquerade, Falsification, and Repudiation are threat actions that lead to Deception. A masquerade occurs when an unauthorized entity gains access by posing as an authorized entity."},
+  {m:2, q:"What type of attack is an 'Incapacitation' action?", opts:["Deception","Disruption","Usurpation","Unauthorized Disclosure"], a:1, exp:"Incapacitation, Corruption, and Obstruction are threat actions that lead to Disruption. Incapacitation prevents or interrupts system operation by disabling a system component."},
+
+  // MODULE 3: Endpoint Attacks
+  {m:3, q:"Ransomware that blocks normal access to a device is called:", opts:["Locking ransomware","Blocking ransomware","Fileless ransomware","Logic bomb"], a:1, exp:"Blocking ransomware infects the computer and manipulates its OS to block all normal access to the device. Locking ransomware encrypts files instead."},
+  {m:3, q:"What type of malware silently captures and stores each keystroke a user types?", opts:["Spyware","Rootkit","Keylogger","Bloatware"], a:2, exp:"A keylogger silently captures and stores each keystroke. The threat actor can then search the captured text for passwords, credit card numbers, or personal information."},
+  {m:3, q:"What is spyware?", opts:["Software that launches attacks on other computers","Tracking software deployed without user consent or control","Malware that hides its presence","Software that encrypts files for ransom"], a:1, exp:"Spyware is tracking software deployed without the consent or control of the user. It infiltrates, monitors and captures data, then sends stolen data to the spyware author."},
+  {m:3, q:"A Trojan horse is best described as:", opts:["A self-replicating virus","Malware that spreads across networks","An executable that appears benign but also does something malicious","A program that encrypts files"], a:2, exp:"A computer Trojan is an executable program that masquerades as performing a benign activity but also does something malicious."},
+  {m:3, q:"What does a Remote Access Trojan (RAT) uniquely provide compared to a standard Trojan?", opts:["File encryption capability","Unauthorized remote access to the victim's computer","Self-replication across networks","Keystroke logging"], a:1, exp:"A RAT has the basic functionality of a Trojan but also gives the threat agent unauthorized remote access to the victim's computer via specially configured communication protocols."},
+  {m:3, q:"How does a fileless virus differ from a file-based virus?", opts:["A fileless virus is loaded directly into RAM and does not attach to files","A fileless virus only infects network drives","A fileless virus requires user interaction to execute","A fileless virus is easier to detect"], a:0, exp:"A fileless virus does not attach to a file. Instead, the code is loaded directly in RAM, taking advantage of native OS services and processes to avoid detection."},
+  {m:3, q:"What is a worm?", opts:["Malware that hides its presence on a device","A virus attached to a legitimate file","A malicious program that uses a network to replicate","Software that masquerades as a benign application"], a:2, exp:"A worm is a malicious program that uses a computer network to replicate (sometimes called a network virus). It enters through the network and exploits vulnerabilities in applications or OSes."},
+  {m:3, q:"What is 'bloatware'?", opts:["Malware that encrypts files","Software installed on a device without the user requesting it","A type of keylogger","A virus that replicates by attaching to files"], a:1, exp:"Bloatware is software installed on a device without the user requesting it. It could contain malware or become a platform for other malware to exploit if it contains vulnerabilities."},
+  {m:3, q:"What is a 'botnet'?", opts:["A single compromised device used to launch attacks","Hundreds or millions of bot computers gathered into a logical network under attacker control","A type of ransomware attack","A network intrusion detection system"], a:1, exp:"When hundreds, thousands, or millions of infected bot (zombie) computers are gathered into a logical network, they create a botnet under the control of a bot herder."},
+  {m:3, q:"What is a 'logic bomb'?", opts:["Malware that encrypts files immediately upon infection","Computer code that lies dormant until specific logical conditions trigger it","A virus that attacks network infrastructure","A remote access tool used by attackers"], a:1, exp:"A logic bomb is computer code typically added to a legitimate program that lies dormant and evades detection until specific logical conditions are met or a logical event triggers it."},
+  {m:3, q:"What does a rootkit do?", opts:["Encrypts all files on a device","Monitors user keystrokes","Hides its presence and the presence of other malware on the device","Sends spam emails on behalf of an attacker"], a:2, exp:"A rootkit hides its presence and the presence of other malware by accessing lower layers of the OS to make alterations."},
+  {m:3, q:"Which phishing technique involves a hacker positioned between a legitimate website and the user, collecting data during transactions?", opts:["Spear phishing","Session hijacking","Web-based delivery (Man-in-the-middle)","Domain spoofing"], a:2, exp:"Web-based delivery (Man-in-the-middle) places the hacker between the original website and the phishing system, gathering details during transactions without the user knowing."},
+  {m:3, q:"What is 'spear phishing'?", opts:["Mass phishing emails sent to millions of users","A targeted phishing attack on specific individuals or organizations","Phishing via SMS text messages","Phishing via phone calls"], a:1, exp:"Spear phishing is targeted/professional phishing. Unlike mass campaigns, the hacker researches specific individual(s) or organizations to make the attack more personalized."},
+  {m:3, q:"What is an 'Evil Twin Wi-Fi' attack?", opts:["A DoS attack that floods Wi-Fi networks","A hacker setting up a fake Wi-Fi network with a popular name to intercept traffic","Intercepting Wi-Fi packets in transit","Using Wi-Fi to spread worms"], a:1, exp:"In an Evil Twin attack, hackers use a device (like a Wi-Fi pineapple) to set up their own Wi-Fi network using a popular name (like AT&T Wi-Fi) to intercept info from unsuspecting users."},
+  {m:3, q:"Which phishing feature refers to 'Impossible Travel' as an Indicator of Attack (IoA)?", opts:["Concurrent session usage","Impossible travel","Account lockout","Resource inaccessibility"], a:1, exp:"Impossible travel is an IoA where a user accesses resources from geographically impossible locations in a short time (e.g., logging in from New York and Los Angeles within 5 minutes)."},
+  {m:3, q:"What does 'Vishing' mean?", opts:["Phishing via text message","Phishing via phone calls (Voice Phishing)","Phishing via search engines","Phishing via website forgery"], a:1, exp:"Vishing (Voice Phishing) involves the phisher making phone calls to the user, often using a fake caller ID, to get personal banking information."},
+  {m:3, q:"Which malware category is WannaCry an example of?", opts:["Spyware","Logic bomb","Ransomware","Worm"], a:2, exp:"WannaCry is a famous example of ransomware (Kidnap Malware). It is considered the most serious malware threat due to low barrier to entry, pervasive attacks, and high impact."},
+
+  // MODULE 4: Endpoint Security
+  {m:4, q:"What does EDR stand for?", opts:["Endpoint Detection and Response","Enterprise Data Recovery","Enhanced Defense Routing","Endpoint Defense Registry"], a:0, exp:"EDR stands for Endpoint Detection and Response (also referred to as EDTR - Endpoint Detection and Threat Response). It continuously monitors end-user devices to detect and respond to cyber threats."},
+  {m:4, q:"What analogy is used to describe how EDR records endpoint activity?", opts:["A security camera","A DVR (digital video recorder)","A firewall","A sandbox"], a:1, exp:"EDR acts like a DVR on the endpoint, recording relevant activity to catch incidents that evaded prevention."},
+  {m:4, q:"Which anti-malware detection method analyzes software for suspicious characteristics that can identify previously unknown malware?", opts:["Signature detection","Heuristic detection","Sandboxing","Memory analysis"], a:1, exp:"Heuristic detection analyzes software for suspicious characteristics. Unlike signature detection, it can identify malware that has not previously been discovered, though it may produce false positives."},
+  {m:4, q:"Which anti-malware detection method is best for detecting fileless malware?", opts:["Signature detection","Heuristic detection","Sandboxing","Memory analysis"], a:3, exp:"Fileless malware runs in memory without storing files. Memory analysis is the method used to detect fileless malware by analyzing endpoint memory."},
+  {m:4, q:"What is 'Browser Isolation' also known as?", opts:["Remote browsing","DNS filtering","Sandboxing","Zero trust browsing"], a:0, exp:"Browser Isolation (also known as remote browsing) is the cybersecurity approach of separating Internet browsing activity from loading and displaying webpages locally."},
+  {m:4, q:"What does DNS stand for in DNS Filtering?", opts:["Data Network Security","Domain Name System","Dynamic Network Service","Distributed Network Segmentation"], a:1, exp:"DNS stands for Domain Name System. It matches domain names like google.com to their IP addresses like 142.250.189.206."},
+  {m:4, q:"In DNS filtering, what happens when an employee clicks a link to a blocklisted site?", opts:["The browser shows a warning but still loads the site","The DNS resolver blocks the request, preventing the site from loading","An alert is sent to the IT team but the site still loads","The user is logged out automatically"], a:1, exp:"If a malicious site is on the company's blocklist, the DNS resolver will block the request, preventing the malicious site from loading and thwarting the phishing attack."},
+  {m:4, q:"What is the core philosophy of Zero Trust Network Security?", opts:["Trust users inside the network, verify those outside","Trust no one and nothing, regardless of network position","Trust verified devices but not unverified users","Trust internal networks and verify all external traffic"], a:1, exp:"Zero Trust architecture trusts no one and nothing. Unlike traditional castle-and-moat security that trusts anyone inside the network, Zero Trust requires strict identity verification for every person and device."},
+  {m:4, q:"What is 'Microsegmentation' in Zero Trust?", opts:["Dividing users into security groups","Breaking up security perimeters into small zones with separate access for separate network parts","Monitoring individual user keystrokes","Filtering DNS queries"], a:1, exp:"Microsegmentation breaks up security perimeters into small zones to maintain separate access for separate parts of the network. A user with access to one zone cannot access others without separate authorization."},
+  {m:4, q:"What are the three categories of MFA credentials?", opts:["Something you know, something you have, something you are","Password, PIN, biometric","Username, password, security key","ID, token, certificate"], a:0, exp:"The three MFA categories are: something you know (passcode, PIN, security question), something you have (one-time code, security key), and something you are (fingerprint, retina, face scan)."},
+  {m:4, q:"What is the 'Principle of Least Privilege'?", opts:["Users should have no access by default","Users should only have access to what they absolutely need for their responsibilities","All users in a group have the same access level","Administrators should review all user access weekly"], a:1, exp:"Least Privilege means giving users only as much access as they need, no more. The more access a user has, the greater the negative impact if their account is compromised."},
+  {m:4, q:"Endpoint Hardening involves:", opts:["Training users to detect phishing","Patch management and OS protections","Installing anti-malware software only","Browser isolation techniques"], a:1, exp:"Endpoint Hardening involves patch management (using automated tools) and OS protections such as disabling unnecessary ports, application allow lists, and sandboxing."},
+  {m:4, q:"Which is the most effective method for countering phishing attacks according to the slides?", opts:["Anti-phishing email filters","DNS filtering","Multi-factor authentication (MFA)","Password complexity policies"], a:2, exp:"Multi-factor authentication (MFA) is described as the most effective method for countering phishing attacks, as it adds an extra verification layer that makes stolen credentials alone insufficient."},
+  {m:4, q:"Anti-malware Signature Detection works by:", opts:["Analyzing software behavior for suspicious characteristics","Executing files in an isolated virtual environment","Scanning files and comparing them against a database of known malware","Analyzing endpoint memory for anomalies"], a:2, exp:"Signature detection scans files and compares them against a database of known malware signatures. It is effective for known threats but cannot detect new, previously undiscovered malware."},
+
+  // MODULE 5: Network Infrastructure & Attacks
+  {m:5, q:"What is Hyper Converged Infrastructure (HCI)?", opts:["An infrastructure model with separate computing, storage, and networking hardware","A type of cloud-only infrastructure","An integrated system that combines computing, storage, and networking into a single system","A network segmentation technique"], a:2, exp:"HCI combines computing, storage, and networking into a single integrated system. It reduces complexity, improves scalability, and streamlines management, ideal for virtualized environments."},
+  {m:5, q:"Which infrastructure type offers the most control and is generally considered more secure?", opts:["Cloud infrastructure","Hybrid infrastructure","Traditional (on-premise) infrastructure","Colocation infrastructure"], a:2, exp:"Traditional IT infrastructure gives a business complete control over its infrastructure, making it more secure and easy to customize. However, it's more resource-intensive to manage."},
+  {m:5, q:"What is a Virtual Private Cloud (VPC)?", opts:["A VPN hosted on company premises","A secure, isolated private cloud hosted within a public cloud","A dedicated physical server rented from a provider","A type of Zero Trust network"], a:1, exp:"A VPC is a secure, isolated private cloud hosted within a public cloud. VPCs combine the scalability of public cloud with the data isolation of private cloud computing."},
+  {m:5, q:"Which layer of the OSI model do network switches operate on?", opts:["Network Layer (Layer 3)","Physical Layer (Layer 1)","Data Link Layer (Layer 2)","Transport Layer (Layer 4)"], a:2, exp:"Network switches operate on the Data Link Layer (Layer 2). They use MAC address identification for frame switching and connect devices on a LAN."},
+  {m:5, q:"What is the primary function of a router?", opts:["Connecting devices within the same LAN using MAC addresses","Filtering web content based on DNS blocklists","Connecting two or more networks and forwarding data packets to their intended IP addresses","Monitoring and managing wireless access points"], a:2, exp:"A router connects two or more packet-switched networks and serves two primary functions: managing traffic by forwarding packets to their intended IP addresses, and allowing multiple devices to share an Internet connection."},
+  {m:5, q:"What is NAS?", opts:["Network Access Security","Network-Attached Storage","Network Address Service","Node Authentication System"], a:1, exp:"NAS (Network-Attached Storage) is dedicated file storage that enables multiple users and heterogeneous client devices to retrieve data from centralized disk capacity over a LAN."},
+  {m:5, q:"Advanced Persistent Threats (APTs) are best described as:", opts:["Quick, high-impact ransomware attacks","Long-term operations designed to infiltrate and/or exfiltrate as much valuable data as possible without being discovered","Automated DDoS attacks using botnets","Phishing campaigns targeting specific executives"], a:1, exp:"APTs are long-term operations designed to infiltrate and/or exfiltrate as much valuable data as possible without being discovered. They target defense contractors, financial services, legal agencies, and utilities."},
+  {m:5, q:"What is a Distributed Denial of Service (DDoS) attack?", opts:["An attack launched from a single device to overwhelm a target","An attack launched from numerous compromised devices globally to make a service unavailable","An attack that steals data without disrupting service","An attack that encrypts data and demands ransom"], a:1, exp:"A DDoS attack is a malicious attempt to make an online service unavailable, launched from numerous compromised devices (a botnet), often distributed globally."},
+  {m:5, q:"Volumetric DDoS attacks are measured in:", opts:["Packets per second (Pps)","Requests per second (Rps)","Bits per second (Bps) or Gbps","Frames per second (Fps)"], a:2, exp:"Volumetric attacks are measured in bits per second (Bps) or Gigabits per second (Gbps). The goal is to saturate the bandwidth of the attacked site."},
+  {m:5, q:"What makes a SYN Flood attack work?", opts:["The attacker sends massive amounts of data to overwhelm bandwidth","The attacker exploits the TCP handshake by sending many SYN packets, filling server ports without completing the handshake","The attacker sends large DNS responses to the victim","The attacker corrupts the victim's routing tables"], a:1, exp:"A SYN flood exploits TCP's three-way handshake. The attacker sends many SYN packets (often with spoofed IPs), causing the server to maintain open ports waiting for final ACK packets that never arrive, exhausting resources."},
+  {m:5, q:"DNS Amplification attacks work by:", opts:["Flooding DNS servers with queries to take them offline","Sending small DNS requests with the victim's spoofed IP so DNS servers respond with large responses to the victim","Corrupting DNS records to redirect users to malicious sites","Intercepting DNS queries to perform man-in-the-middle attacks"], a:1, exp:"In DNS amplification, the attacker sends small DNS requests with the victim's spoofed source IP to DNS servers. The servers respond to the victim with large responses, amplifying the traffic."},
+  {m:5, q:"Protocol DDoS attacks are measured in:", opts:["Bits per second (Bps)","Requests per second (Rps)","Packets per second (Pps)","Gigabytes per second (GBps)"], a:2, exp:"Protocol attacks operate at Layers 3 and 4 of the OSI model and are measured in packets-per-second (Pps). Examples include SYN floods and DNS amplification."},
+  {m:5, q:"What is a MAC Flooding attack?", opts:["A threat actor clones a valid MAC address to intercept traffic","A threat actor overflows a switch with spoofed packets containing different source MAC addresses to disrupt the switch's MAC address table","A DDoS attack targeting Layer 2 devices","An attack that intercepts frames on a wireless network"], a:1, exp:"In a MAC flooding attack, a threat actor overflows the switch with Ethernet packets where every packet contains a different spoofed source MAC address, disrupting the switch's MAC address table."},
+  {m:5, q:"What is NTP used for?", opts:["Network traffic monitoring","Synchronizing computer clock times in a network","Name resolution (matching domain names to IPs)","Network topology planning"], a:1, exp:"NTP (Network Time Protocol) is an internet protocol used to synchronize computer clock time sources in a network. It is one of the oldest parts of the TCP/IP suite."},
+
+  // MODULE 6: Network Infrastructure Security
+  {m:6, q:"What is a firewall?", opts:["A device that connects two or more networks","A security system that monitors and controls network traffic based on security rules","Software that detects and removes malware","A protocol for encrypting network traffic"], a:1, exp:"A firewall is a security system that monitors and controls network traffic based on a set of security rules, usually sitting between a trusted and untrusted network."},
+  {m:6, q:"What generation of firewall addressed application vulnerabilities in the early 2000s?", opts:["Generation 1","Generation 2","Generation 3","Generation 4"], a:2, exp:"Generation 3 firewalls, developed in the early 2000s, were developed to address vulnerabilities in applications. Gen 1 was antivirus, Gen 2 was network protection, Gen 4 addressed payload/evasive attacks."},
+  {m:6, q:"A Static Packet Filtering firewall is also known as a:", opts:["Stateful inspection firewall","Next-generation firewall","Stateless inspection firewall","Proxy firewall"], a:2, exp:"Static packet-filtering firewalls are also known as stateless inspection firewalls. They operate at OSI Layer 3 and filter based on IP addresses, ports, and packet protocols, but do not track connection state."},
+  {m:6, q:"Which firewall type uniquely tracks connection state using a state table?", opts:["Static Packet Filtering Firewall","Circuit-level Gateway Firewall","Proxy Firewall","Dynamic Packet Filtering (Stateful Inspection) Firewall"], a:3, exp:"Dynamic Packet Filtering firewalls (also called Stateful Inspection firewalls) are unique in their ability to monitor ongoing connections, track connection state, and remember past ones using a state table."},
+  {m:6, q:"A Proxy Firewall is also known as:", opts:["A stateless inspection firewall","An application-level gateway firewall","A circuit-level gateway firewall","A next-generation firewall"], a:1, exp:"Proxy Firewalls are also known as application-level gateway firewalls. They perform deep packet inspection (DPI) and stateful inspection, and can read and filter application protocols like HTTP, FTP, and DNS."},
+  {m:6, q:"What layer does a Circuit-level Gateway firewall operate on?", opts:["Network Layer (Layer 3)","Transport Layer (Layer 4)","Application Layer (Layer 7)","Data Link Layer (Layer 2)"], a:1, exp:"Circuit-level gateways operate on the Transport Layer (Layer 4). They check for functional packets in connection attempts and permit persistent open connections. The danger is that the connection becomes unmonitored after being established."},
+  {m:6, q:"Which firewall feature allows it to isolate and execute code in an isolated environment to test if it's malicious?", opts:["Deep Packet Inspection","Intrusion Prevention","Sandboxing","VPN awareness"], a:2, exp:"Sandboxing allows firewalls to isolate pieces of code associated with incoming packets and execute them in a sandbox environment to ensure they are not behaving maliciously before allowing them into the network."},
+  {m:6, q:"What does IPS stand for, and what does it do?", opts:["Internet Protection System - it blocks all incoming traffic","Intrusion Prevention System - it analyzes incoming traffic, identifies threats, and blocks them","Integrated Packet Scanner - it scans packets for malware signatures","Internal Policy Service - it enforces network usage policies"], a:1, exp:"An Intrusion Prevention System (IPS) analyzes incoming traffic, identifies known and potential threats, and blocks those threats. NGFWs include IPSes as part of their deep packet inspection capabilities."},
+  {m:6, q:"What is Network Segmentation?", opts:["Encrypting all network traffic","Dividing a network into smaller, isolated sections to control traffic and prevent lateral movement","Monitoring all network traffic with a central system","Using VPNs to secure remote connections"], a:1, exp:"Network segmentation divides a network into smaller, isolated sections to more easily prevent lateral movement, exert granular control over network traffic, and improve performance."},
+  {m:6, q:"What is the difference between Physical and Logical network segmentation?", opts:["Physical uses software, Logical uses hardware","Physical uses hardware (routers, switches, firewalls), Logical uses software (subnets, VLANs)","Physical is more cost-effective, Logical is more expensive","Physical is temporary, Logical is permanent"], a:1, exp:"Physical segmentation uses hardware appliances (routers, switches, firewalls) to separate network sections. Logical segmentation uses software (subnets, VLANs, network addressing schemes) and is more flexible, scalable, and cost-effective."},
+  {m:6, q:"What is Microsegmentation?", opts:["A subset of network segmentation with granular controls applied to individual workloads","Physical separation of network hardware into small zones","A type of VLAN segmentation for wireless networks","A technique for segmenting cloud storage only"], a:0, exp:"Microsegmentation is a subset of network segmentation that allows even more granular controls applied to individual workloads (servers, VMs, containers, microservices). It is part of a Zero Trust security model."},
+  {m:6, q:"What is a VPN?", opts:["A type of firewall for enterprise networks","An encrypted connection over the Internet from a device to a network","A protocol for authenticating users on a network","A network monitoring and intrusion detection system"], a:1, exp:"A VPN (Virtual Private Network) is an encrypted connection over the Internet from a device to a network. It helps ensure sensitive data is safely transmitted and allows users to work remotely."},
+  {m:6, q:"Which type of VPN is used when two different companies want to collaborate and connect their separate intranets?", opts:["Intranet-based site-to-site VPN","Extranet-based site-to-site VPN","Remote access VPN","Client-based VPN"], a:1, exp:"An Extranet-based site-to-site VPN serves as a connection between two intranets that need to be connected but don't have a way of accessing each other directly."},
+  {m:6, q:"What is a key weakness of the Castle-and-Moat (traditional) security model?", opts:["It requires expensive hardware to maintain","It trusts anyone inside the network, making lateral movement by attackers difficult to stop","It cannot encrypt network traffic","It does not support remote access"], a:1, exp:"The Castle-and-Moat model trusts anyone and anything inside the network perimeter. Once an attacker gets inside, they can move laterally freely. Zero Trust addresses this by trusting no one, even inside the network."},
+  {m:6, q:"What does 'lateral movement' mean in network security?", opts:["Traffic flowing between the client and server","An attacker moving across different parts of a network after gaining initial access","Data being transferred between two geographically separate data centers","A network routing technique for load balancing"], a:1, exp:"Lateral movement is when an attacker moves within a network after gaining initial access. Zero Trust and microsegmentation are designed to contain attackers and prevent lateral movement."},
+];
+
+let currentModule = 0; // 0 = all
+let queue = [];
+let wrongAnswers = [];
+let correctIds = new Set();
+let wrongIds = new Set();
+let currentIdx = 0;
+let answered = false;
+let streak = 0;
+
+function getModuleQuestions(mod) {
+  if (mod === 0) return ALL_QUESTIONS.map((q,i) => i);
+  return ALL_QUESTIONS.map((q,i) => q.m === mod ? i : -1).filter(i => i >= 0);
+}
+
+function buildQueue(ids) {
+  queue = [...ids].filter(id => !correctIds.has(id));
+  shuffle(queue);
+  currentIdx = 0;
+}
+
+function shuffle(arr) {
+  for (let i = arr.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+}
+
+function initTabs() {
+  const tabs = document.getElementById('moduleTabs');
+  const modules = [
+    {id:0, label:'All Modules'},
+    {id:1, label:'M1: OSI Model'},
+    {id:2, label:'M2: Security Fundamentals'},
+    {id:3, label:'M3: Endpoint Attacks'},
+    {id:4, label:'M4: Endpoint Security'},
+    {id:5, label:'M5: Network Attacks'},
+    {id:6, label:'M6: Network Security'},
+  ];
+  tabs.innerHTML = modules.map(m => {
+    const ids = getModuleQuestions(m.id);
+    const done = ids.filter(id => correctIds.has(id)).length;
+    return `<button class="tab ${m.id===currentModule?'active':''}" xx="switchModule(${m.id})">${m.label}<span class="badge">${done}/${ids.length}</span></button>`;
+  }).join('');
+}
+
+function switchModule(mod) {
+  currentModule = mod;
+  const ids = getModuleQuestions(mod);
+  buildQueue(ids);
+  answered = false;
+  document.getElementById('completionBanner').style.display = 'none';
+  initTabs();
+  updateStats();
+  renderQuestion();
+}
+
+function updateStats() {
+  const ids = getModuleQuestions(currentModule);
+  const correct = ids.filter(id => correctIds.has(id)).length;
+  const wrong = ids.filter(id => wrongIds.has(id) && !correctIds.has(id)).length;
+  const remaining = ids.length - correct;
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+  document.getElementById('remainingCount').textContent = remaining;
+  document.getElementById('streakChip').textContent = `Streak: ${streak}`;
+  const pct = ids.length > 0 ? (correct / ids.length * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+function renderQuestion() {
+  const container = document.getElementById('quizContainer');
+  const banner = document.getElementById('completionBanner');
+
+  if (queue.length === 0 || currentIdx >= queue.length) {
+    const ids = getModuleQuestions(currentModule);
+    const allDone = ids.every(id => correctIds.has(id));
+    if (allDone) {
+      container.innerHTML = '';
+      banner.style.display = 'block';
+      const wrongLeft = ids.filter(id => wrongIds.has(id) && !correctIds.has(id));
+      document.getElementById('completionMsg').textContent =
+        `You answered all ${ids.length} questions correctly!`;
+    } else {
+      buildQueue(ids);
+      renderQuestion();
+    }
+    return;
+  }
+
+  banner.style.display = 'none';
+  const qid = queue[currentIdx];
+  const q = ALL_QUESTIONS[qid];
+  answered = false;
+
+  const letters = ['A','B','C','D'];
+  const optsHtml = q.opts.map((o,i) =>
+    `<div class="option" id="opt${i}" xx="selectAnswer(${i},${q.a},${qid})">
+      <span class="opt-letter">${letters[i]}</span>
+      <span>${o}</span>
+    </div>`
+  ).join('');
+
+  container.innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">
+        <span class="q-module-tag">Module ${q.m}</span>
+        <span class="q-number">#${currentIdx+1} of ${queue.length} remaining</span>
+      </div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">${optsHtml}</div>
+      <div class="feedback-box" id="feedbackBox"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" id="nextBtn" xx="nextQuestion()" disabled>Next Question</button>
+    </div>
+  `;
+}
+
+function selectAnswer(chosen, correct, qid) {
+  if (answered) return;
+  answered = true;
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+
+  const fb = document.getElementById('feedbackBox');
+  const nextBtn = document.getElementById('nextBtn');
+
+  if (chosen === correct) {
+    opts[chosen].classList.add('correct');
+    fb.className = 'feedback-box correct-fb';
+    fb.style.display = 'block';
+    fb.innerHTML = `<strong>Correct!</strong> ${ALL_QUESTIONS[qid].exp}`;
+    correctIds.add(qid);
+    wrongIds.delete(qid);
+    streak++;
+    // Remove from queue so we don't see it again this session if already in it
+    queue.splice(currentIdx, 1);
+    currentIdx--; // will be incremented by nextQuestion
+  } else {
+    opts[chosen].classList.add('wrong');
+    opts[correct].classList.add('show-correct');
+    fb.className = 'feedback-box wrong-fb';
+    fb.style.display = 'block';
+    fb.innerHTML = `<strong>Incorrect.</strong> The correct answer is <strong>${['A','B','C','D'][correct]}: ${ALL_QUESTIONS[qid].opts[correct]}</strong><br><br>${ALL_QUESTIONS[qid].exp}`;
+    wrongIds.add(qid);
+    streak = 0;
+    // Move this question to end of queue for retry
+    queue.splice(currentIdx, 1);
+    queue.push(qid);
+    currentIdx--;
+  }
+
+  nextBtn.disabled = false;
+  updateStats();
+  initTabs();
+}
+
+function nextQuestion() {
+  currentIdx++;
+  answered = false;
+  renderQuestion();
+}
+
+function retryWrong() {
+  const ids = getModuleQuestions(currentModule);
+  const wrongInModule = ids.filter(id => wrongIds.has(id));
+  if (wrongInModule.length === 0) return;
+  correctIds = new Set([...correctIds].filter(id => !wrongInModule.includes(id)));
+  buildQueue(ids);
+  document.getElementById('completionBanner').style.display = 'none';
+  updateStats();
+  renderQuestion();
+}
+
+function nextModule() {
+  if (currentModule === 0) return;
+  const next = currentModule < 6 ? currentModule + 1 : 1;
+  switchModule(next);
+}
+
+// Init
+switchModule(0);
+</xxxx>
+</body>
+</html>
